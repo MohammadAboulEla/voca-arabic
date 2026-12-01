@@ -2,6 +2,10 @@
 
 An offline Modern Standard Arabic (MSA / الفصحى) Text-to-Speech Flutter app for **Windows** and **Android**, running completely on-device with ONNX Runtime.
 
+## Demo
+
+https://github.com/user-attachments/assets/2d18ec54-23a6-4fe6-b9c0-8cd487b9a4ea
+
 ## Features
 
 - **100% Offline Inference**: Bundles `tiny-voca-arabic-v2.1` (24 kHz mono, 4.5M params) and the `CATT` encoder-decoder diacritizer (`ed_model` v2) using `flutter_onnxruntime`.
