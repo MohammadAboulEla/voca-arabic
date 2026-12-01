@@ -192,7 +192,7 @@ class TashkeelTokenizer {
     return pairs.map((p) => lettersMap[p.$1] ?? lettersMap[' ']!).toList();
   }
 
-  String decode(List<int> inputIds, List<int> targetIds) {
+  String decode(List<int> inputIds, List<int> targetIds, {String? userInput}) {
     final decodedLetters = inputIds
         .map((i) => letters[i])
         .where((c) => c != '<BOS>' && c != '<EOS>' && c != '<PAD>')
@@ -209,11 +209,26 @@ class TashkeelTokenizer {
       }
     }
 
+    List<(String, String)>? userPairs;
+    if (userInput != null) {
+      final pairs = splitTashkeelFromText(userInput)
+          .where((p) => p.$1 != '<BOS>' && p.$1 != '<EOS>')
+          .toList();
+      if (pairs.length == decodedLetters.length) {
+        userPairs = pairs;
+      }
+    }
+
     final n = decodedLetters.length < filtered.length ? decodedLetters.length : filtered.length;
     final buf = StringBuffer();
     for (var i = 0; i < n; i++) {
       buf.write(decodedLetters[i]);
-      final t = filtered[i];
+      var t = filtered[i];
+      if (userPairs != null &&
+          decodedLetters[i] != ' ' &&
+          userPairs[i].$2 != noTashkeelTag) {
+        t = userPairs[i].$2;
+      }
       if (_tags.containsKey(t)) {
         buf.write(_tags[t]);
       } else if (t != noTashkeelTag) {

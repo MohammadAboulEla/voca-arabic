@@ -155,7 +155,7 @@ class CattDiacritizer {
       await encSrc.dispose();
     }
 
-    return _tokenizer.decode(srcIds, targetIds);
+    return _tokenizer.decode(srcIds, targetIds, userInput: text);
   }
 
   Future<List<String>> diacritizeBatch(List<String> phrases) async {

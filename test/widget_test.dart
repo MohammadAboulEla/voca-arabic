@@ -29,4 +29,22 @@ void main() {
     expect(res.symbols, contains('ʃ'));
     expect(res.symbols, contains('ɑː'));
   });
+
+  test('TashkeelTokenizer.decode preserves user-supplied diacritics', () {
+    final tok = TashkeelTokenizer();
+    final srcIds = tok.encode('مرحبا بكم');
+    // Simulate model predicting: مَرْحَبًا بِكُمْ
+    final targetTags = [
+      '<BOS>',
+      'a', 'o', 'a', 'F', '<NT>', // مرحبا
+      '<NT>', // space
+      'i', 'u', 'o', // بكم
+      '<EOS>',
+    ];
+    final targetIds = targetTags.map((t) => tok.tashkeelMap[t]!).toList();
+
+    // User edits بِكُمْ -> بَكُمْ and leaves مرحبا partly diacritized (مرحبًا)
+    final merged = tok.decode(srcIds, targetIds, userInput: 'مرحبًا بَكُمْ');
+    expect(merged, 'مَرْحَبًا بَكُمْ');
+  });
 }
