@@ -4,7 +4,7 @@ An offline Modern Standard Arabic (MSA / الفصحى) Text-to-Speech Flutter ap
 
 ## Demo
 
-https://github.com/user-attachments/assets/2d18ec54-23a6-4fe6-b9c0-8cd487b9a4ea
+https://github.com/user-attachments/assets/801aca0a-874a-427f-b70e-c8e0cc4b08c5
 
 ## Features
 
