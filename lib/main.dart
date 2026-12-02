@@ -4,13 +4,32 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:window_manager/window_manager.dart';
 
 import 'models/app_settings.dart';
 import 'pages/settings_page.dart';
 import 'tts/audio_exporter.dart';
 import 'tts/voca_tts_engine.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Check if the platform is Windows
+  if (Platform.isWindows) {
+    await windowManager.ensureInitialized();
+
+    WindowOptions windowOptions = const WindowOptions(
+      size: Size(600, 800),
+      center: true,
+      title: 'Voca Arabic',
+    );
+
+    windowManager.waitUntilReadyToShow(windowOptions, () async {
+      await windowManager.show();
+      await windowManager.focus();
+    });
+  }
+
   runApp(const VocaArabicApp());
 }
 
@@ -352,18 +371,50 @@ class _VocaHomePageState extends State<VocaHomePage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            DropdownButtonFormField<int>(
-                              initialValue: _selectedVoiceIndex,
-                              decoration: const InputDecoration(
-                                labelText: 'الصوت · Voice',
-                                prefixIcon: Icon(Icons.record_voice_over_outlined),
-                              ),
-                              items: [
-                                for (final v in _engine.voices)
-                                  DropdownMenuItem(value: v.index, child: Text(v.label)),
-                              ],
-                              onChanged: (v) {
-                                if (v != null) setState(() => _selectedVoiceIndex = v);
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                return DropdownMenu<int>(
+                                  width: constraints.maxWidth,
+                                  initialSelection: _selectedVoiceIndex,
+                                  label: const Text('الصوت · Voice'),
+                                  leadingIcon: const Icon(
+                                    Icons.record_voice_over_outlined,
+                                  ),
+                                  inputDecorationTheme: InputDecorationTheme(
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: BorderSide(color: Colors.grey.shade400),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                      borderSide: const BorderSide(
+                                        color: Colors.blue,
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
+                                  menuStyle: MenuStyle(
+                                    shape: WidgetStatePropertyAll(
+                                      RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                    ),
+                                  ),
+                                  dropdownMenuEntries: [
+                                    for (final v in _engine.voices)
+                                      DropdownMenuEntry<int>(
+                                        value: v.index,
+                                        label: v.label,
+                                      ),
+                                  ],
+                                  onSelected: (v) {
+                                    if (v != null)
+                                      setState(() => _selectedVoiceIndex = v);
+                                  },
+                                );
                               },
                             ),
                             const SizedBox(height: 8),
